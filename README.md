@@ -22,3 +22,8 @@ Document each sheet, input unit, planning horizon, demand, labor availability, m
 
 ### Proposed acceptance tests
 Open a safe copy, inventory formulas/macros and external links, test zero and peak demand, reconcile planned units to capacity, check formula errors and preserve the original. Record results before presenting the workbook as validated production planning evidence.
+
+## Verified workbook QA and DMAIC corrective-action plan
+The [initial automated audit](https://github.com/StiliIlist/ProdcutionGrid/actions/runs/46789987004) opened the original workbook and scanned 63 worksheets, 356,923 formula cells and 4,358 stored error cells across 15 worksheets. This is a structural scan, not Excel recalculation. Master Menu (3,432), Main Pack Out (716), and Dashboard WIP (192) account for 99.6% of stored errors. The remaining worksheets contain 18 errors. The strict quality gate failed; the original file remains unchanged.
+
+**Define:** Establish which stored errors are expected missing-data markers versus broken calculations. **Measure:** [Workbook QA script](tests/workbook_qa.py) now produces worksheet-level counts and a cell-coordinate error register in Actions artifacts. **Analyze:** Prioritize the three high-concentration sheets and inspect upstream lookups, data types and references. These are investigation hypotheses, not confirmed causes. **Improve:** Correct validated causes in a separate working copy while preserving historical records, then reconcile downstream output. **Control:** Re-run the unchanged zero-literal-error gate and separately verify recalculation in Excel. Do not replace errors with zeros or suppress tests merely to obtain a green status.
