@@ -11,6 +11,7 @@ with ZipFile(path) as z:
 wb=openpyxl.load_workbook(path, read_only=True, data_only=False, keep_links=False)
 assert wb.sheetnames
 report=[]
+error_locations=[]
 for ws in wb.worksheets:
     formulas=0
     errors=Counter()
@@ -19,9 +20,17 @@ for ws in wb.worksheets:
         for c in row:
             if c.value is not None: nonempty+=1
             if c.data_type=="f": formulas+=1
-            if c.data_type=="e": errors[str(c.value)]+=1
+            if c.data_type=="e":
+                errors[str(c.value)]+=1
+                error_locations.append((ws.title,c.coordinate,str(c.value)))
     report.append({"sheet":ws.title,"nonempty_cells":nonempty,"formulas":formulas,"literal_errors":dict(errors)})
 wb.close()
+import csv
+with Path('workbook-error-locations.csv').open('w',newline='',encoding='utf-8') as f:
+    writer=csv.writer(f)
+    writer.writerow(['worksheet','cell','stored_error'])
+    writer.writerows(error_locations)
+print(f'Worksheet count: {len(report)}; formula count: {sum(r["formulas"] for r in report)}; literal errors: {len(error_locations)}')
 print(json.dumps(report,indent=2))
 Path("workbook-qa-report.json").write_text(json.dumps(report,indent=2))
 assert sum(r["nonempty_cells"] for r in report)>0
