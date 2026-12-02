@@ -20,4 +20,6 @@ jobs:
         if: always()
         with:
           name: workbook-qa-report
-          path: workbook-qa-report.json
+          path: |
+            workbook-qa-report.json
+            workbook-error-locations.csv
