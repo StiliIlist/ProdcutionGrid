@@ -31,6 +31,31 @@ with Path('workbook-error-locations.csv').open('w',newline='',encoding='utf-8') 
     writer.writerow(['worksheet','cell','stored_error'])
     writer.writerows(error_locations)
 print(f'Worksheet count: {len(report)}; formula count: {sum(r["formulas"] for r in report)}; literal errors: {len(error_locations)}')
+# Report only coordinates, types and formula function names, never business data.
+from collections import defaultdict
+import re
+focus={"Master Menu","Main Pack Out","Dashboard WIP"}
+group=defaultdict(Counter)
+for sheet,coordinate,error in error_locations:
+    group[sheet][(re.match(r"[A-Z]+",coordinate).group(),error)]+=1
+print("ERROR COLUMN CONCENTRATION")
+for sheet in sorted(focus):
+    print(sheet,group[sheet].most_common(20))
+# Inspect formula patterns without logging literal contents or references to people.
+wb2=openpyxl.load_workbook(path,read_only=True,data_only=False,keep_links=False)
+for sheet in sorted(focus):
+    ws=wb2[sheet]
+    functions=Counter()
+    dependencies=Counter()
+    for row in ws.iter_rows():
+        for cell in row:
+            if cell.data_type=="f" and isinstance(cell.value,str):
+                functions.update(re.findall(r"\b([A-Z][A-Z0-9_.]*)\s*\(",cell.value.upper()))
+                for target in focus:
+                    if target!=sheet and ("'"+target+"'!") in cell.value:
+                        dependencies[target]+=1
+    print("FORMULA PATTERNS",sheet,functions.most_common(15),"FOCUS REFERENCES",dict(dependencies))
+wb2.close()
 print(json.dumps(report,indent=2))
 Path("workbook-qa-report.json").write_text(json.dumps(report,indent=2))
 assert sum(r["nonempty_cells"] for r in report)>0
