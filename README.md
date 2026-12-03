@@ -6,6 +6,17 @@ This repository contains a production-grid spreadsheet. It is a potential exampl
 
 [Download the original workbook](Prodcution%20Grid.xlsx) (approximately 24 MB).
 
+## Management case brief
+**Situation / task:** Coordinate production planning and investigate data-quality defects before operational reliance.
+
+**Analysis / solution:** Structural workbook scan; Pareto analysis of stored errors; coordinate-level diagnostic register.
+
+**Recommendation / illustrative result:** 63 sheets and 356,923 formula cells scanned; 4,358 stored error cells identified. No repair claimed.
+
+**Validation and lessons:** Strict QA remains failed. Historical data and source ownership must be reviewed before any public redistribution.
+
+[Continuous improvement history](IMPROVEMENT_LOG.md)
+
 ## Status
 The workbook is preserved as uploaded. Its inputs, formulas, scheduling logic, macros if any, and calculation results have not been audited. Open a copy with appropriate spreadsheet security settings and review the model before relying on it. Detailed methodology and acceptance testing remain to be documented.
 
